@@ -1,0 +1,71 @@
+{
+  "name": "Automation Toolkit - Order validation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "907dd492-8646-493c-b79a-018365d491e1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\"json\":{\"sku\":\"DEMO-01\",\"quantity\":2,\"unitPriceMinor\":49900}},{\"json\":{\"sku\":\"DEMO-02\",\"quantity\":0,\"unitPriceMinor\":100}}];"
+      },
+      "id": "bfb888e1-332f-4668-9eaf-3442793620a9",
+      "name": "Synthetic Sample Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node, Run Once for All Items. No personal information is required.\nreturn $input.all().map(({ json }) => {\n  const issues = [];\n  if (typeof json.sku !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(json.sku)) issues.push('INVALID_SKU');\n  if (!Number.isSafeInteger(json.quantity) || json.quantity < 1 || json.quantity > 10000) issues.push('INVALID_QUANTITY');\n  if (!Number.isSafeInteger(json.unitPriceMinor) || json.unitPriceMinor < 0) issues.push('INVALID_UNIT_PRICE');\n  const total = json.quantity * json.unitPriceMinor;\n  if (!issues.length && !Number.isSafeInteger(total)) issues.push('TOTAL_OUT_OF_RANGE');\n  return { json: { sku: typeof json.sku === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(json.sku) ? json.sku : null, valid: issues.length === 0, errors: issues, totalMinor: issues.length === 0 ? total : null } };\n});\n"
+      },
+      "id": "4cc9b780-3b89-488d-9d5e-0ff4b2bb045c",
+      "name": "Order validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic Sample Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic Sample Data": {
+      "main": [
+        [
+          {
+            "node": "Order validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
