@@ -1,0 +1,71 @@
+{
+  "name": "Automation Toolkit - Inventory status",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f0468cda-8d32-4f74-80e0-4e8f5a8db095",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\"json\":{\"sku\":\"DEMO-01\",\"available\":4,\"threshold\":5}},{\"json\":{\"sku\":\"DEMO-02\",\"available\":12,\"threshold\":5}}];"
+      },
+      "id": "6e8e75f6-ebe8-4d3d-a0cb-74444cec04b9",
+      "name": "Synthetic Sample Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node, Run Once for All Items. Read-only decision support.\nreturn $input.all().map(({ json }) => {\n  const sku = typeof json.sku === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(json.sku) ? json.sku : null;\n  const count = json.available;\n  const threshold = json.threshold;\n  const valid = sku !== null && Number.isSafeInteger(count) && count >= 0 && Number.isSafeInteger(threshold) && threshold >= 0;\n  return { json: { sku, status: !valid ? 'INVALID_INPUT' : count === 0 ? 'OUT_OF_STOCK' : count <= threshold ? 'LOW_STOCK' : 'OK', available: valid ? count : null, threshold: valid ? threshold : null } };\n});\n"
+      },
+      "id": "2ac1c069-9d37-4226-92f5-86f03733efaa",
+      "name": "Inventory status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic Sample Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic Sample Data": {
+      "main": [
+        [
+          {
+            "node": "Inventory status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

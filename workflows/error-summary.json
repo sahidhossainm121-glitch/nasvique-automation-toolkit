@@ -1,0 +1,71 @@
+{
+  "name": "Automation Toolkit - Safe error summary",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "01878cfc-47c2-474b-abcc-17e3b668dd64",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\"json\":{\"component\":\"shipping\",\"code\":\"TIMEOUT\",\"severity\":\"ERROR\",\"message\":\"synthetic example omitted\"}}];"
+      },
+      "id": "e3972e23-7e4e-4263-8320-162eef51c363",
+      "name": "Synthetic Sample Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node, Run Once for All Items. Only explicitly allowed fields are emitted.\n// Omitting raw messages, payloads, customer data, stack traces, and headers is intentional.\nconst allowedComponents = new Set(['orders', 'inventory', 'payments', 'shipping', 'workflow']);\nconst allowedCodes = new Set(['TIMEOUT', 'RATE_LIMIT', 'VALIDATION_ERROR', 'AUTH_ERROR', 'UNKNOWN']);\nreturn $input.all().map(({ json }) => ({\n  json: {\n    component: allowedComponents.has(json.component) ? json.component : 'workflow',\n    code: allowedCodes.has(json.code) ? json.code : 'UNKNOWN',\n    severity: ['INFO', 'WARN', 'ERROR'].includes(json.severity) ? json.severity : 'ERROR'\n  }\n}));\n"
+      },
+      "id": "977af4bb-dbf1-48fd-ba69-05dea1aed6ca",
+      "name": "Safe error summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Synthetic Sample Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic Sample Data": {
+      "main": [
+        [
+          {
+            "node": "Safe error summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
