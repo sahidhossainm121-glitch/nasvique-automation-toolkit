@@ -1,0 +1,13 @@
+{
+  "name": "nasvique-automation-toolkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline, credential-free validation and monitoring examples for n8n workflows",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-workflows.mjs",
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "engines": { "node": ">=20" }
+}
